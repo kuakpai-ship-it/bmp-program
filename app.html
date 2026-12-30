@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeetingPlanner</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f5f7; color: #1d1d1f; }
+    .app-wrapper { display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; flex-shrink: 0; background: #1e2235; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200; overflow-y: auto; }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); color: white; font-size: 1rem; font-weight: 700; }
+    .sidebar-logo i { color: white; font-size: 1.4rem; }
+    .sidebar-nav { padding: 12px 10px; flex: 1; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; color: #c5cae0; font-size: 0.875rem; font-weight: 500; text-decoration: none; margin-bottom: 2px; transition: background 0.18s, color 0.18s; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
+    .nav-item.active { background: #0069fe; color: white; }
+    .sidebar-footer { padding: 12px 10px; border-top: 1px solid rgba(255,255,255,0.08); margin-top: auto; }
+    .btn-logout { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; background: transparent; border: none; border-radius: 8px; color: #c5cae0; font-size: 0.875rem; cursor: pointer; }
+    .main-content { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .app-header { background: white; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #e5e7eb; box-shadow: 0 1px 4px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; }
+    .page-title { font-size: 1.125rem; font-weight: 600; color: #1d1d1f; }
+    .burger-btn { display: none; }
+    .user-info { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: #6e7682; }
+    .content-section { display: none !important; padding: 24px; }
+    .content-section.active { display: block !important; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .section-header h2 { font-size: 1.25rem; font-weight: 700; color: #1d1d1f; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; border: none; border-radius: 8px; font-size: 0.875rem; font-weight: 500; cursor: pointer; font-family: inherit; transition: background 0.18s; }
+    .btn-primary { background: #0069fe; color: white; }
+    .btn-primary:hover { background: #0058d6; }
+    .btn-secondary { background: white; color: #1d1d1f; border: 1px solid #e5e7eb; }
+    .btn-danger { background: #ef4444; color: white; }
+    .dash-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .dash-card { background: white; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #e5e7eb; }
+    .dash-card__icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(0,105,254,0.10); color: #0069fe; font-size: 1.4rem; flex-shrink: 0; }
+    .dash-card__label { font-size: 0.75rem; font-weight: 500; color: #6e7682; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .dash-card__value { font-size: 2rem; font-weight: 700; color: #1d1d1f; line-height: 1; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+    .modal-window { background: white; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; }
+    .modal-window--sm { max-width: 400px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid #e5e7eb; }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 600; color: #1d1d1f; }
+    .modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: transparent; font-size: 1.4rem; color: #6e7682; cursor: pointer; }
+    .modal-body { padding: 20px 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; margin-bottom: 16px; }
+    label { font-size: 0.8rem; font-weight: 500; color: #6e7682; margin-bottom: 6px; }
+    input[type=text], input[type=email], input[type=date], input[type=time], input[type=number], input[type=search], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.875rem; color: #1d1d1f; background: white; outline: none; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { border-color: #0069fe; box-shadow: 0 0 0 3px rgba(0,105,254,0.12); }
+    @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .main-content { margin-left: 0; } .burger-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: none; background: transparent; cursor: pointer; border-radius: 8px; } .dash-cards { grid-template-columns: 1fr 1fr; } .content-section { padding: 16px; } }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay для закрытия sidebar на мобильных -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-wrapper">
+
+    <!-- ═══════════════════════════════════════
+         SIDEBAR
+    ════════════════════════════════════════ -->
+    <aside class="sidebar" id="sidebar">
+
+      <div class="sidebar-logo">
+        <i class="fas fa-calendar-check"></i>
+        <span>MeetingPlanner</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-section="dashboard">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>Дашборд</span>
+        </a>
+        <a href="#" class="nav-item" data-section="calendar">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Календарь</span>
+        </a>
+        <a href="#" class="nav-item" data-section="meetings">
+          <i class="fas fa-handshake"></i>
+          <span>Встречи</span>
+        </a>
+        <a href="#" class="nav-item" data-section="contacts">
+          <i class="fas fa-address-book"></i>
+          <span>Контакты</span>
+        </a>
+        <a href="#" class="nav-item" data-section="export">
+          <i class="fas fa-file-export"></i>
+          <span>Экспорт</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-logout" id="logoutBtn" onclick="logoutUser()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Выйти</span>
+        </button>
+      </div>
+
+    </aside><!-- /sidebar -->
+
+    <!-- ═══════════════════════════════════════
+         MAIN CONTENT
+    ════════════════════════════════════════ -->
+    <main class="main-content">
+
+      <!-- APP HEADER -->
+      <header class="app-header">
+        <button class="burger-btn" id="burgerBtn" aria-label="Меню">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="page-title" id="pageTitle">Дашборд</h1>
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span id="userEmail"></span>
+        </div>
+      </header>
+
+      <!-- ─────────────────────────────────────
+           SECTION: DASHBOARD
+      ────────────────────────────────────── -->
+      <section id="section-dashboard" class="content-section active">
+
+        <div class="section-header">
+          <h2>Дашборд</h2>
+          <button class="btn btn-primary" data-action="create-meeting">
+            <i class="fas fa-plus"></i> Новая встреча
+          </button>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="dash-cards">
+          <div class="dash-card">
+            <div class="dash-card__icon"><i class="fas fa-calendar-day"></i></div>
+            <div class="dash-card__body">
+              <div class="dash-card__label">Встреч сегодня</div>
+              <div class="dash-card__value" id="dashTodayCount">0</div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card__icon"><i class="fas fa-calendar-week"></i></div>
+            <div class="dash-card__body">
+              <div class="dash-card__label">Встреч на неделе</div>
+              <div class="dash-card__value" id="dashWeekCount">0</div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card__icon"><i class="fas fa-calendar"></i></div>
+            <div class="dash-card__body">
+              <div class="dash-card__label">Встреч в этом месяце</div>
+              <div class="dash-card__value" id="dashMonthCount">0</div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card__icon"><i class="fas fa-users"></i></div>
+            <div class="dash-card__body">
+              <div class="dash-card__label">Контактов</div>
+              <div class="dash-card__value" id="dashContactsCount">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today / Tomorrow -->
+        <div class="dash-columns">
+
+          <div class="dash-column">
+            <div class="dash-column__title">
+              <i class="fas fa-sun"></i> Сегодня
+            </div>
+            <div class="dash-list" id="dashTodayList">
+              <p class="dash-empty">Встреч на сегодня нет.</p>
+            </div>
+          </div>
+
+          <div class="dash-column">
+            <div class="dash-column__title">
+              <i class="fas fa-moon"></i> Завтра
+            </div>
+            <div class="dash-list" id="dashTomorrowList">
+              <p class="dash-empty">Встреч на завтра нет.</p>
+            </div>
+          </div>
+
+        </div><!-- /dash-columns -->
+
+      </section><!-- /section-dashboard -->
+
+      <!-- ─────────────────────────────────────
+           SECTION: CALENDAR
+      ────────────────────────────────────── -->
+      <section id="section-calendar" class="content-section">
+
+        <div class="section-header">
+          <h2>Календарь</h2>
+          <button class="btn btn-primary" data-action="create-meeting">
+            <i class="fas fa-plus"></i> Новая встреча
+          </button>
+        </div>
+
+        <div id="calendarContainer" class="calendar-container">
+          <!-- Контент вставляется динамически через calendar.js -->
+        </div>
+
+      </section><!-- /section-calendar -->
+
+      <!-- ─────────────────────────────────────
+           SECTION: MEETINGS
+      ────────────────────────────────────── -->
+      <section id="section-meetings" class="content-section">
+
+        <div class="section-header">
+          <h2>Встречи</h2>
+          <button class="btn btn-primary" data-action="create-meeting">
+            <i class="fas fa-plus"></i> Новая встреча
+          </button>
+        </div>
+
+        <!-- Поиск и фильтры -->
+        <div class="meetings-toolbar">
+          <div class="meetings-search-wrap">
+            <i class="fas fa-search"></i>
+            <input
+              type="search"
+              id="meetingSearch"
+              class="meetings-search"
+              placeholder="Поиск по названию…"
+              autocomplete="off"
+            >
+          </div>
+          <select id="meetingFilterStatus" class="filter-select">
+            <option value="">Все статусы</option>
+            <option value="confirmed">Подтверждена</option>
+            <option value="tentative">Предварительная</option>
+            <option value="cancelled">Отменена</option>
+          </select>
+          <input type="date" id="meetingFilterDate" class="filter-date" title="Фильтр по дате">
+          <button class="btn btn-secondary btn-sm" id="meetingFilterReset">
+            <i class="fas fa-times"></i> Сбросить
+          </button>
+        </div>
+
+        <!-- Список встреч -->
+        <div id="meetingsList" class="meetings-list">
+          <p class="meetings-empty">Встреч пока нет.</p>
+        </div>
+
+      </section><!-- /section-meetings -->
+
+      <!-- ─────────────────────────────────────
+           SECTION: CONTACTS
+      ────────────────────────────────────── -->
+      <section id="section-contacts" class="content-section">
+
+        <div class="section-header">
+          <h2>Контакты</h2>
+          <button class="btn btn-primary" data-action="create-contact">
+            <i class="fas fa-user-plus"></i> Добавить контакт
+          </button>
+        </div>
+
+        <!-- Поиск контактов -->
+        <div class="contacts-toolbar">
+          <div class="meetings-search-wrap">
+            <i class="fas fa-search"></i>
+            <input
+              type="search"
+              id="contactSearch"
+              class="meetings-search"
+              placeholder="Поиск по имени или email…"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <!-- Список контактов -->
+        <div id="contactsList" class="contacts-list">
+          <p class="contacts-empty">Контактов пока нет. Добавьте первый контакт.</p>
+        </div>
+
+      </section><!-- /section-contacts -->
+
+      <!-- ─────────────────────────────────────
+           SECTION: EXPORT
+      ────────────────────────────────────── -->
+      <section id="section-export" class="content-section">
+
+        <div class="section-header">
+          <h2>Экспорт</h2>
+        </div>
+
+        <div class="export-cards">
+
+          <div class="export-card">
+            <div class="export-card__icon"><i class="fas fa-file-pdf"></i></div>
+            <div class="export-card__body">
+              <h3>Экспорт в PDF</h3>
+              <p>Выгрузить список встреч за выбранный период в печатный PDF-документ.</p>
+              <div class="export-date-row">
+                <div class="form-group">
+                  <label for="exportDateFrom">Дата начала</label>
+                  <input type="date" id="exportDateFrom" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label for="exportDateTo">Дата окончания</label>
+                  <input type="date" id="exportDateTo" class="form-control">
+                </div>
+              </div>
+              <button class="btn btn-primary" id="exportPdfBtn">
+                <i class="fas fa-download"></i> Скачать PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="export-card">
+            <div class="export-card__icon"><i class="fas fa-calendar-plus"></i></div>
+            <div class="export-card__body">
+              <h3>Экспорт в iCal (.ics)</h3>
+              <p>Экспортировать отдельные встречи в формате iCalendar для импорта в Google Calendar, Outlook и другие приложения.</p>
+              <p class="export-hint">
+                <i class="fas fa-info-circle"></i>
+                Кнопка «Экспорт iCal» доступна на карточке каждой встречи в разделе «Встречи».
+              </p>
+            </div>
+          </div>
+
+        </div><!-- /export-cards -->
+
+      </section><!-- /section-export -->
+
+    </main><!-- /main-content -->
+
+  </div><!-- /app-wrapper -->
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MODAL: ВСТРЕЧА (создание / редактирование)
+       Вставляется динамически через meetings.js → initMeetingModal().
+       Дополнительно размещаем статичную заглушку, которая заменяется JS.
+  ══════════════════════════════════════════════════════════════════ -->
+  <div id="meetingModal" class="modal-overlay" style="display:none;"
+       role="dialog" aria-modal="true" aria-labelledby="meetingModalTitle">
+    <div class="modal-window">
+
+      <div class="modal-header">
+        <h2 id="meetingModalTitle">Встреча</h2>
+        <button class="modal-close" onclick="closeMeetingModal()" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="meetingFormError" class="form-error" style="display:none;"></div>
+
+        <form id="meetingForm" onsubmit="return false;">
+
+          <!-- Название -->
+          <div class="form-group">
+            <label for="meeting_title">
+              Название <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="meeting_title"
+              name="title"
+              placeholder="Название встречи"
+              required
+            >
+          </div>
+
+          <!-- Описание -->
+          <div class="form-group">
+            <label for="meeting_description">Описание</label>
+            <textarea
+              id="meeting_description"
+              name="description"
+              rows="3"
+              placeholder="Краткое описание встречи"
+            ></textarea>
+          </div>
+
+          <!-- Дата -->
+          <div class="form-group">
+            <label for="meeting_date">
+              Дата <span class="required">*</span>
+            </label>
+            <input type="date" id="meeting_date" name="date" required>
+          </div>
+
+          <!-- Время начала / окончания -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="meeting_startTime">Начало</label>
+              <input type="time" id="meeting_startTime" name="startTime">
+            </div>
+            <div class="form-group">
+              <label for="meeting_endTime">Конец</label>
+              <input type="time" id="meeting_endTime" name="endTime">
+            </div>
+          </div>
+
+          <!-- Место / ссылка -->
+          <div class="form-group">
+            <label for="meeting_location">Место / ссылка</label>
+            <input
+              type="text"
+              id="meeting_location"
+              name="location"
+              placeholder="Адрес или ссылка на конференцию"
+            >
+          </div>
+
+          <!-- Участники (список чекбоксов из contacts.js) -->
+          <div class="form-group">
+            <label>Участники</label>
+            <div id="meetingParticipantsContainer" class="participants-container">
+              <span class="participants-empty">Нет доступных контактов.</span>
+            </div>
+          </div>
+
+          <!-- Статус -->
+          <div class="form-group">
+            <label for="meeting_status">Статус</label>
+            <select id="meeting_status" name="status">
+              <option value="confirmed">Подтверждена</option>
+              <option value="tentative">Предварительная</option>
+              <option value="cancelled">Отменена</option>
+            </select>
+          </div>
+
+          <!-- Повторение -->
+          <div class="form-group">
+            <label for="meeting_recurrence">Повторение</label>
+            <select
+              id="meeting_recurrence"
+              name="recurrence"
+              onchange="_toggleRecurrenceEndDate()"
+            >
+              <option value="none">Не повторять</option>
+              <option value="daily">Ежедневно</option>
+              <option value="weekly">Еженедельно</option>
+              <option value="monthly">Ежемесячно</option>
+            </select>
+          </div>
+
+          <!-- Дата окончания повторений (скрыта по умолчанию) -->
+          <div class="form-group" id="recurrenceEndDateRow" style="display:none;">
+            <label for="meeting_recurrenceEndDate">
+              Дата окончания повторений <span class="required">*</span>
+            </label>
+            <input type="date" id="meeting_recurrenceEndDate" name="recurrenceEndDate">
+          </div>
+
+          <!-- Напоминание -->
+          <div class="form-group">
+            <label for="meeting_reminder">Напоминание (минут до начала)</label>
+            <input
+              type="number"
+              id="meeting_reminder"
+              name="reminder"
+              min="0"
+              max="10080"
+              value="15"
+            >
+          </div>
+
+        </form><!-- /meetingForm -->
+      </div><!-- /modal-body -->
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeMeetingModal()">Отмена</button>
+        <button class="btn btn-primary"   onclick="saveMeeting()">Сохранить</button>
+      </div>
+
+    </div><!-- /modal-window -->
+  </div><!-- /meetingModal -->
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MODAL: КОНТАКТ (добавление)
+       Вставляется динамически через contacts.js → initContactModal().
+       Дополнительно размещаем статичную заглушку.
+  ══════════════════════════════════════════════════════════════════ -->
+  <div id="contactModal" class="modal-overlay" style="display:none;"
+       role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+    <div class="modal-window modal-window--sm">
+
+      <div class="modal-header">
+        <h2 id="contactModalTitle">Новый контакт</h2>
+        <button class="modal-close" onclick="closeContactModal()" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="contactFormError" class="form-error" style="display:none;"></div>
+
+        <form id="contactForm" onsubmit="return false;">
+
+          <!-- Имя -->
+          <div class="form-group">
+            <label for="contactName">
+              Имя <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="contactName"
+              name="name"
+              placeholder="Введите имя"
+              required
+            >
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="contactEmail">
+              Email <span class="required">*</span>
+            </label>
+            <input
+              type="email"
+              id="contactEmail"
+              name="email"
+              placeholder="example@mail.com"
+              required
+            >
+          </div>
+
+        </form><!-- /contactForm -->
+      </div><!-- /modal-body -->
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeContactModal()">Отмена</button>
+        <button class="btn btn-primary"   onclick="saveContact()">Добавить</button>
+      </div>
+
+    </div><!-- /modal-window -->
+  </div><!-- /contactModal -->
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MODAL: ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ
+  ══════════════════════════════════════════════════════════════════ -->
+  <div id="deleteConfirmModal" class="modal-overlay" style="display:none;"
+       role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+    <div class="modal-window modal-window--sm">
+
+      <div class="modal-header">
+        <h2 id="deleteConfirmTitle">Подтвердите удаление</h2>
+        <button class="modal-close" onclick="closeDeleteConfirmModal()" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p id="deleteConfirmMessage">Вы уверены, что хотите удалить этот элемент?</p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeDeleteConfirmModal()">Отмена</button>
+        <button class="btn btn-danger"    id="deleteConfirmOkBtn">Удалить</button>
+      </div>
+
+    </div><!-- /modal-window -->
+  </div><!-- /deleteConfirmModal -->
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       Firebase SDK (compat)
+  ══════════════════════════════════════════════════════════════════ -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <!-- App scripts -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/reminders.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/contacts.js"></script>
+  <script src="js/meetings.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Вспомогательный inline-скрипт: модал подтверждения удаления -->
+  <script>
+    (function () {
+      var _deleteCallback = null;
+
+      /**
+       * Открывает модал подтверждения удаления.
+       * @param {string}   message  — текст подтверждения
+       * @param {Function} callback — вызывается при нажатии «Удалить»
+       */
+      window.openDeleteConfirmModal = function (message, callback) {
+        var msgEl = document.getElementById('deleteConfirmMessage');
+        if (msgEl) msgEl.textContent = message || 'Вы уверены?';
+        _deleteCallback = typeof callback === 'function' ? callback : null;
+        document.getElementById('deleteConfirmModal').style.display = 'flex';
+      };
+
+      window.closeDeleteConfirmModal = function () {
+        document.getElementById('deleteConfirmModal').style.display = 'none';
+        _deleteCallback = null;
+      };
+
+      document.getElementById('deleteConfirmOkBtn').addEventListener('click', function () {
+        if (_deleteCallback) _deleteCallback();
+        window.closeDeleteConfirmModal();
+      });
+
+      /* Закрытие по клику на оверлей */
+      document.getElementById('deleteConfirmModal').addEventListener('click', function (e) {
+        if (e.target === this) window.closeDeleteConfirmModal();
+      });
+
+      /* Закрытие meetingModal / contactModal по клику на оверлей */
+      ['meetingModal', 'contactModal'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', function (e) {
+            if (e.target === el) {
+              if (id === 'meetingModal' && typeof closeMeetingModal === 'function') closeMeetingModal();
+              if (id === 'contactModal' && typeof closeContactModal === 'function') closeContactModal();
+            }
+          });
+        }
+      });
+
+      /* Закрытие по Escape */
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var meeting = document.getElementById('meetingModal');
+        var contact = document.getElementById('contactModal');
+        var del     = document.getElementById('deleteConfirmModal');
+        if (del && del.style.display !== 'none') { window.closeDeleteConfirmModal(); return; }
+        if (meeting && meeting.style.display !== 'none' && typeof closeMeetingModal === 'function') { closeMeetingModal(); return; }
+        if (contact && contact.style.display !== 'none' && typeof closeContactModal === 'function') { closeContactModal(); return; }
+      });
+
+      /* Экспорт PDF из секции Export (inline кнопки без openExportModal) */
+      document.addEventListener('DOMContentLoaded', function () {
+        var pdfBtn = document.getElementById('exportPdfBtn');
+        if (!pdfBtn) return;
+        pdfBtn.addEventListener('click', function () {
+          var dateFrom = document.getElementById('exportDateFrom');
+          var dateTo   = document.getElementById('exportDateTo');
+          var from = dateFrom ? dateFrom.value : '';
+          var to   = dateTo   ? dateTo.value   : '';
+          if (!from || !to) {
+            alert('Пожалуйста, укажите обе даты.');
+            return;
+          }
+          if (from > to) {
+            alert('Дата начала не может быть позже даты окончания.');
+            return;
+          }
+          var meetings = window.allMeetings || window.appMeetings || window.meetings || [];
+          if (typeof exportMeetingsToPDF === 'function') {
+            exportMeetingsToPDF(meetings, from, to);
+          } else if (typeof openExportModal === 'function') {
+            openExportModal();
+          }
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>

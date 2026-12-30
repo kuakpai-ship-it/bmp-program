@@ -1,0 +1,283 @@
+/* ============================================================
+   auth.css — Страница авторизации (Bitrix24-inspired)
+   ============================================================ */
+
+/* ── Фон страницы ───────────────────────────────────────────── */
+.auth-bg {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #f4f5f7;
+}
+
+/* ── Карточка авторизации ───────────────────────────────────── */
+.auth-container {
+  background: #ffffff;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 12px;
+  padding: 40px 36px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.10);
+  position: relative;
+}
+
+/* Синяя полоска сверху */
+.auth-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #0069fe;
+  border-radius: 12px 12px 0 0;
+}
+
+/* ── Шапка ──────────────────────────────────────────────────── */
+.auth-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.auth-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: #0069fe;
+  border-radius: 14px;
+  font-size: 1.6rem;
+  color: #ffffff;
+  margin-bottom: 16px;
+}
+
+.auth-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  line-height: 1.2;
+}
+
+.auth-subtitle {
+  font-size: 0.875rem;
+  color: #6e7682;
+  margin-top: 4px;
+}
+
+/* ── Вкладки ────────────────────────────────────────────────── */
+.auth-tabs {
+  display: flex;
+  border-bottom: 2px solid #e5e7eb;
+  margin-bottom: 24px;
+  gap: 0;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #6e7682;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  transition: color 0.18s, border-bottom-color 0.18s;
+  font-family: inherit;
+}
+
+.tab-btn:hover {
+  color: #1d1d1f;
+}
+
+.tab-btn.active {
+  color: #0069fe;
+  border-bottom-color: #0069fe;
+}
+
+/* ── Формы ──────────────────────────────────────────────────── */
+.auth-form {
+  display: none;
+}
+
+.auth-form.active {
+  display: block;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.auth-container label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #6e7682;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+/* ── Обёртка с кнопкой показа пароля ───────────────────────── */
+.input-wrapper {
+  position: relative;
+}
+
+.auth-container input[type="email"],
+.auth-container input[type="password"],
+.auth-container input[type="text"] {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #1d1d1f;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  font-family: inherit;
+}
+
+.auth-container input[type="email"]:focus,
+.auth-container input[type="password"]:focus,
+.auth-container input[type="text"]:focus {
+  border-color: #0069fe;
+  box-shadow: 0 0 0 3px rgba(0, 105, 254, 0.15);
+}
+
+.auth-container input::placeholder {
+  color: #9ca3af;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #6e7682;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  transition: color 0.18s;
+}
+
+.toggle-password:hover {
+  color: #0069fe;
+}
+
+/* ── Дополнительные опции ───────────────────────────────────── */
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1d1d1f;
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember-me input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  accent-color: #0069fe;
+}
+
+.forgot-link {
+  color: #0069fe;
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: text-decoration 0.18s;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* ── Кнопка отправки ────────────────────────────────────────── */
+.auth-container .btn-primary,
+.auth-form .btn-primary {
+  width: 100%;
+  height: 44px;
+  background: #0069fe;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.18s;
+  font-family: inherit;
+}
+
+.auth-container .btn-primary:hover,
+.auth-form .btn-primary:hover {
+  background: #0058d6;
+}
+
+.auth-container .btn-primary:disabled,
+.auth-form .btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── Переключатель форм ─────────────────────────────────────── */
+.auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.875rem;
+  color: #6e7682;
+}
+
+.auth-switch a {
+  color: #0069fe;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+/* ── Блок ошибок ────────────────────────────────────────────── */
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #dc2626;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
+.auth-error.hidden {
+  display: none;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .auth-container {
+    padding: 28px 20px;
+  }
+}

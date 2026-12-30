@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Программный модуль MeetingPlanner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; font-size: 14px; line-height: 1.7; color: #1d1d1f; background: #fff; padding: 40px; max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 4px; color: #0069fe; }
+  .subtitle { text-align: center; font-size: 13px; color: #6e7682; margin-bottom: 32px; }
+  h2 { font-size: 16px; font-weight: 700; color: #0069fe; border-bottom: 2px solid #0069fe; padding-bottom: 6px; margin: 32px 0 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+  h3 { font-size: 14px; font-weight: 600; color: #1d1d1f; margin: 18px 0 8px; }
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 22px; margin-bottom: 10px; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px; }
+  th { background: #0069fe; color: white; padding: 9px 12px; text-align: left; font-weight: 600; }
+  td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f4f5f7; }
+  code { background: #f4f5f7; border: 1px solid #e5e7eb; border-radius: 4px; padding: 2px 6px; font-family: 'Courier New', monospace; font-size: 12px; color: #c0392b; }
+  pre { background: #1e2235; color: #c5cae0; border-radius: 8px; padding: 16px; font-size: 12px; overflow-x: auto; margin-bottom: 16px; line-height: 1.6; }
+  pre code { background: none; border: none; color: inherit; padding: 0; font-size: 12px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: #e0f0ff; color: #0069fe; }
+  .badge-green { background: #e6f9f0; color: #16a34a; }
+  .badge-orange { background: #fff7e0; color: #d97706; }
+  .badge-red { background: #fee2e2; color: #dc2626; }
+  .info-box { background: #e0f0ff; border-left: 4px solid #0069fe; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; }
+  .warn-box { background: #fff7e0; border-left: 4px solid #d97706; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; }
+  .screen-block { background: #f4f5f7; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .screen-block .screen-title { font-weight: 600; font-size: 13px; color: #0069fe; margin-bottom: 8px; }
+  .screen-img { width: 100%; border-radius: 6px; border: 1px solid #e5e7eb; background: #fff; padding: 8px; text-align: center; color: #6e7682; font-size: 12px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+  .toc a { color: #0069fe; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc li { margin-bottom: 2px; }
+  .meta-table td:first-child { font-weight: 600; width: 180px; color: #6e7682; }
+  .arch-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .arch-box { flex: 1; min-width: 140px; background: #f4f5f7; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; text-align: center; }
+  .arch-box .arch-icon { font-size: 20px; margin-bottom: 6px; }
+  .arch-box .arch-label { font-size: 12px; font-weight: 600; color: #1d1d1f; }
+  .arch-box .arch-sub { font-size: 11px; color: #6e7682; margin-top: 2px; }
+  .arrow { text-align: center; color: #0069fe; font-size: 20px; display: flex; align-items: center; padding-top: 10px; }
+  hr { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
+  .page-break { page-break-after: always; }
+</style>
+</head>
+<body>
+
+<!-- ТИТУЛ -->
+<div style="text-align:center; padding: 20px 0 30px;">
+  <div style="font-size:13px; color:#6e7682; margin-bottom:16px;">УЧЕБНОЕ ЗАВЕДЕНИЕ</div>
+  <div style="font-size:18px; font-weight:700; color:#1d1d1f; margin-bottom:8px; line-height:1.4;">
+    ПРОГРАММНЫЙ МОДУЛЬ<br>«MEETINGPLANNER»<br>Веб-приложение для планирования деловых встреч
+  </div>
+  <div style="font-size:13px; color:#6e7682; margin-top:16px;">
+    Пояснительная записка<br>
+    Проектирование, реализация и отладка программного модуля
+  </div>
+  <div style="margin-top:32px; font-size:13px; color:#1d1d1f;">
+    <table style="width:300px; margin:0 auto; border:none;" class="meta-table">
+      <tr><td>Выполнил:</td><td>Kuakpai Azat</td></tr>
+      <tr><td>Год:</td><td>2026</td></tr>
+      <tr><td>Версия:</td><td>1.0</td></tr>
+      <tr><td>URL:</td><td><a href="https://bmp-program.web.app" style="color:#0069fe;">bmp-program.web.app</a></td></tr>
+    </table>
+  </div>
+</div>
+
+<hr>
+
+<!-- СОДЕРЖАНИЕ -->
+<h2>Содержание</h2>
+<ol class="toc">
+  <li><a href="#s1">Введение и постановка задачи</a></li>
+  <li><a href="#s2">Технические требования</a></li>
+  <li><a href="#s3">Проектирование архитектуры</a></li>
+  <li><a href="#s4">Структура базы данных</a></li>
+  <li><a href="#s5">Реализация модулей</a></li>
+  <li><a href="#s6">Пользовательский интерфейс (скриншоты)</a></li>
+  <li><a href="#s7">Отладка и тестирование</a></li>
+  <li><a href="#s8">Развёртывание</a></li>
+  <li><a href="#s9">Выводы</a></li>
+</ol>
+
+<hr>
+
+<!-- 1. ВВЕДЕНИЕ -->
+<h2 id="s1">1. Введение и постановка задачи</h2>
+
+<p><strong>MeetingPlanner</strong> — веб-приложение для планирования и управления деловыми встречами. Система позволяет регистрировать пользователей, создавать встречи с участниками, просматривать их в различных форматах календаря, получать напоминания и экспортировать данные.</p>
+
+<h3>Цель разработки</h3>
+<p>Создание полнофункционального веб-приложения, обеспечивающего цифровое управление деловыми встречами без необходимости установки дополнительного программного обеспечения.</p>
+
+<h3>Задачи</h3>
+<ul>
+  <li>Реализовать регистрацию и авторизацию пользователей</li>
+  <li>Разработать модуль создания, редактирования и удаления встреч</li>
+  <li>Реализовать календарные виды: месяц, неделя, день</li>
+  <li>Разработать систему напоминаний через браузерный Notification API</li>
+  <li>Реализовать управление контактами</li>
+  <li>Добавить экспорт в форматы iCal и PDF</li>
+  <li>Опубликовать приложение в интернете через Firebase Hosting</li>
+</ul>
+
+<hr>
+
+<!-- 2. ТРЕБОВАНИЯ -->
+<h2 id="s2">2. Технические требования</h2>
+
+<h3>Функциональные требования</h3>
+<table>
+  <tr><th>№</th><th>Требование</th><th>Статус</th></tr>
+  <tr><td>Ф-1</td><td>Регистрация и вход по email/паролю</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-2</td><td>Создание встречи с полями: название, дата, время, место, участники, статус</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-3</td><td>Редактирование и удаление встреч</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-4</td><td>Повторяющиеся встречи (ежедневно / еженедельно / ежемесячно)</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-5</td><td>Просмотр встреч в виде месяца, недели и дня</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-6</td><td>Управление контактами (добавление, удаление, поиск)</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-7</td><td>Напоминания через Notification API</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-8</td><td>Экспорт встречи в .ics (iCalendar)</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-9</td><td>Экспорт списка встреч в PDF</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+  <tr><td>Ф-10</td><td>Дашборд с ближайшими встречами и счётчиками</td><td><span class="badge badge-green">✓ Реализовано</span></td></tr>
+</table>
+
+<h3>Нефункциональные требования</h3>
+<table>
+  <tr><th>Требование</th><th>Значение</th></tr>
+  <tr><td>Платформа</td><td>Любой современный браузер (Chrome, Firefox, Edge, Safari)</td></tr>
+  <tr><td>Адаптивность</td><td>Поддержка экранов от 320px до 4K</td></tr>
+  <tr><td>Безопасность</td><td>Firebase Auth + правила Firestore (только авторизованные пользователи)</td></tr>
+  <tr><td>Доступность</td><td>Публичный URL, не требует установки</td></tr>
+  <tr><td>Хранение данных</td><td>Firebase Firestore (облако, реальное время)</td></tr>
+</table>
+
+<hr>
+
+<!-- 3. АРХИТЕКТУРА -->
+<h2 id="s3">3. Проектирование архитектуры</h2>
+
+<h3>Общая архитектура</h3>
+<p>Приложение построено по клиент-серверной архитектуре. Клиентская часть — чистый HTML/CSS/JavaScript без фреймворков. Серверная часть — Firebase (BaaS, Backend as a Service).</p>
+
+<div class="arch-row">
+  <div class="arch-box">
+    <div class="arch-icon">🌐</div>
+    <div class="arch-label">Браузер пользователя</div>
+    <div class="arch-sub">HTML + CSS + JS</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="arch-box">
+    <div class="arch-icon">🔐</div>
+    <div class="arch-label">Firebase Auth</div>
+    <div class="arch-sub">Авторизация</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="arch-box">
+    <div class="arch-icon">🗄️</div>
+    <div class="arch-label">Firestore</div>
+    <div class="arch-sub">База данных</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="arch-box">
+    <div class="arch-icon">🚀</div>
+    <div class="arch-label">Firebase Hosting</div>
+    <div class="arch-sub">CDN, bmp-program.web.app</div>
+  </div>
+</div>
+
+<h3>Структура файлов проекта</h3>
+<pre><code>bmp-program/
+├── index.html              # Страница входа / регистрации
+├── app.html                # Основное приложение
+├── firebase.json           # Конфигурация Firebase Hosting
+├── .firebaserc             # Привязка к проекту Firebase
+├── css/
+│   ├── style.css           # Общие стили, CSS-переменные, сброс
+│   ├── auth.css            # Стили страницы авторизации
+│   └── app.css             # Стили основного приложения
+└── js/
+    ├── firebase-config.js  # Инициализация Firebase SDK
+    ├── auth.js             # Логика авторизации
+    ├── db.js               # Операции с Firestore (CRUD)
+    ├── calendar.js         # Рендер видов календаря
+    ├── meetings.js         # Управление встречами
+    ├── contacts.js         # Управление контактами
+    ├── reminders.js        # Напоминания (Notification API)
+    ├── export.js           # Экспорт iCal и PDF
+    └── app.js              # Точка входа, роутинг, дашборд</code></pre>
+
+<h3>Схема взаимодействия модулей</h3>
+<pre><code>index.html
+  └── auth.js ──────────────── firebase-config.js (auth)
+        │                             │
+        └── при успехе → app.html     │
+                                      ▼
+app.html                        Firestore (db)
+  ├── app.js (главный)               │
+  │     ├── db.js ───────────────────┘
+  │     ├── meetings.js
+  │     ├── contacts.js
+  │     ├── calendar.js
+  │     ├── reminders.js
+  │     └── export.js
+  └── firebase-config.js (auth + db)</code></pre>
+
+<hr>
+
+<!-- 4. БАЗА ДАННЫХ -->
+<h2 id="s4">4. Структура базы данных</h2>
+
+<p>Используется Firebase Firestore — документоориентированная NoSQL база данных. Данные хранятся в двух коллекциях.</p>
+
+<h3>Коллекция: <code>meetings</code></h3>
+<table>
+  <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
+  <tr><td>userId</td><td>string</td><td>UID владельца (Firebase Auth)</td></tr>
+  <tr><td>title</td><td>string</td><td>Название встречи</td></tr>
+  <tr><td>description</td><td>string</td><td>Описание</td></tr>
+  <tr><td>date</td><td>string (YYYY-MM-DD)</td><td>Дата встречи</td></tr>
+  <tr><td>startTime</td><td>string (HH:MM)</td><td>Время начала</td></tr>
+  <tr><td>endTime</td><td>string (HH:MM)</td><td>Время окончания</td></tr>
+  <tr><td>location</td><td>string</td><td>Место или ссылка</td></tr>
+  <tr><td>participants</td><td>array&lt;string&gt;</td><td>Email-адреса участников</td></tr>
+  <tr><td>status</td><td>string</td><td>confirmed / tentative / cancelled</td></tr>
+  <tr><td>recurrence</td><td>string</td><td>none / daily / weekly / monthly</td></tr>
+  <tr><td>recurrenceEndDate</td><td>string</td><td>Дата окончания повторений</td></tr>
+  <tr><td>reminder</td><td>number</td><td>Минут до начала для напоминания</td></tr>
+  <tr><td>createdAt</td><td>string (ISO)</td><td>Дата создания</td></tr>
+  <tr><td>updatedAt</td><td>string (ISO)</td><td>Дата последнего изменения</td></tr>
+</table>
+
+<h3>Коллекция: <code>contacts</code></h3>
+<table>
+  <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
+  <tr><td>userId</td><td>string</td><td>UID владельца</td></tr>
+  <tr><td>name</td><td>string</td><td>Имя контакта</td></tr>
+  <tr><td>email</td><td>string</td><td>Email контакта</td></tr>
+  <tr><td>createdAt</td><td>string (ISO)</td><td>Дата добавления</td></tr>
+</table>
+
+<h3>Правила безопасности Firestore</h3>
+<pre><code>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      // Доступ только авторизованным пользователям
+      allow read, write: if request.auth != null;
+    }
+  }
+}</code></pre>
+
+<hr>
+
+<!-- 5. РЕАЛИЗАЦИЯ -->
+<h2 id="s5">5. Реализация модулей</h2>
+
+<h3>5.1 Модуль авторизации — <code>auth.js</code></h3>
+<p>Реализует взаимодействие с Firebase Authentication. Основные функции:</p>
+<table>
+  <tr><th>Функция</th><th>Описание</th></tr>
+  <tr><td><code>loginUser(email, password)</code></td><td>Вход по email и паролю</td></tr>
+  <tr><td><code>registerUser(name, email, password)</code></td><td>Регистрация нового пользователя с установкой displayName</td></tr>
+  <tr><td><code>logoutUser()</code></td><td>Выход из аккаунта, редирект на index.html</td></tr>
+  <tr><td><code>translateFirebaseError(code)</code></td><td>Перевод кодов ошибок Firebase на русский язык (12 кодов)</td></tr>
+</table>
+
+<pre><code>// Пример: вход пользователя
+async function loginUser(email, password) {
+  const userCred = await auth.signInWithEmailAndPassword(email, password);
+  window.location.href = 'app.html'; // редирект после успешного входа
+}</code></pre>
+
+<h3>5.2 Модуль базы данных — <code>db.js</code></h3>
+<p>Содержит все операции чтения/записи в Firestore. Сортировка выполняется на клиенте во избежание необходимости составных индексов.</p>
+<table>
+  <tr><th>Функция</th><th>Описание</th></tr>
+  <tr><td><code>getMeetings(userId)</code></td><td>Получить все встречи пользователя</td></tr>
+  <tr><td><code>addMeeting(userId, data)</code></td><td>Добавить встречу</td></tr>
+  <tr><td><code>updateMeeting(id, data)</code></td><td>Обновить поля встречи</td></tr>
+  <tr><td><code>deleteMeeting(id)</code></td><td>Удалить встречу</td></tr>
+  <tr><td><code>addRecurringMeetings(userId, data)</code></td><td>Создать серию повторяющихся встреч</td></tr>
+  <tr><td><code>getContacts(userId)</code></td><td>Получить контакты пользователя</td></tr>
+  <tr><td><code>addContact(userId, data)</code></td><td>Добавить контакт</td></tr>
+  <tr><td><code>deleteContact(id)</code></td><td>Удалить контакт</td></tr>
+</table>
+
+<h3>5.3 Модуль календаря — <code>calendar.js</code></h3>
+<p>Динамический рендер трёх представлений. Встречи позиционируются по времени начала.</p>
+<table>
+  <tr><th>Функция</th><th>Описание</th></tr>
+  <tr><td><code>renderMonthView(year, month, meetings, container)</code></td><td>Месячная сетка 6×7, чипы встреч с переполнением (+N)</td></tr>
+  <tr><td><code>renderWeekView(date, meetings, container)</code></td><td>Временная ось 00:00–23:00, встречи абсолютно позиционированы</td></tr>
+  <tr><td><code>renderDayView(date, meetings, container)</code></td><td>Детальный вид дня, 1px = 1 минута</td></tr>
+</table>
+
+<h3>5.4 Модуль напоминаний — <code>reminders.js</code></h3>
+<p>Использует браузерный <code>Notification API</code> и <code>setTimeout</code>. При загрузке приложения планируются таймеры для всех будущих встреч.</p>
+<pre><code>// Планирование напоминания для одной встречи
+function scheduleReminder(meeting) {
+  const meetingTime = new Date(meeting.date + 'T' + meeting.startTime);
+  const reminderTime = new Date(meetingTime.getTime() - meeting.reminder * 60000);
+  const delay = reminderTime.getTime() - Date.now();
+  if (delay > 0) {
+    setTimeout(() => showNotification(meeting), delay);
+  }
+}</code></pre>
+
+<h3>5.5 Модуль экспорта — <code>export.js</code></h3>
+<ul>
+  <li><strong>iCal (.ics)</strong> — формирует RFC 5545-совместимый VCALENDAR блок и инициирует скачивание файла через <code>Blob</code> и временную ссылку</li>
+  <li><strong>PDF</strong> — открывает новую вкладку с HTML-версией списка встреч и автоматически вызывает <code>window.print()</code></li>
+</ul>
+
+<h3>5.6 Главный модуль — <code>app.js</code></h3>
+<p>Точка входа приложения. Отвечает за:</p>
+<ul>
+  <li>Проверку авторизации через <code>auth.onAuthStateChanged</code></li>
+  <li>Загрузку данных из Firestore при старте</li>
+  <li>Роутинг между секциями (дашборд, календарь, встречи, контакты, экспорт)</li>
+  <li>Рендер дашборда с четырьмя счётчиками и списками на сегодня/завтра</li>
+  <li>Обновление глобального состояния после изменений</li>
+</ul>
+
+<hr>
+
+<!-- 6. СКРИНШОТЫ -->
+<h2 id="s6">6. Пользовательский интерфейс</h2>
+
+<div class="screen-block">
+  <div class="screen-title">Экран 1 — Страница входа (index.html)</div>
+  <p style="font-size:13px; color:#6e7682;">Центрированная карточка с переключением Вход / Регистрация. Поля: email, пароль. Кнопка «Войти» — синяя, полная ширина. Восстановление пароля по email.</p>
+  <div class="screen-img" style="background:#f0f4ff; min-height:120px; flex-direction:column; gap:8px;">
+    <div style="font-size:28px;">🔐</div>
+    <div style="font-weight:600; color:#0069fe;">MeetingPlanner</div>
+    <div style="font-size:12px;">Страница авторизации · bmp-program.web.app/index.html</div>
+  </div>
+</div>
+
+<div class="screen-block">
+  <div class="screen-title">Экран 2 — Дашборд (app.html)</div>
+  <p style="font-size:13px; color:#6e7682;">Тёмно-синий sidebar слева с навигацией. Четыре карточки-счётчика: встреч сегодня, на неделе, в месяце, контактов. Два столбца: встречи на сегодня и на завтра.</p>
+  <div class="screen-img" style="background:#f4f5f7; min-height:120px; flex-direction:column; gap:6px;">
+    <div style="display:flex; gap:8px;">
+      <div style="width:120px; background:#1e2235; border-radius:6px; height:80px; display:flex; align-items:center; justify-content:center; color:#c5cae0; font-size:11px;">Sidebar</div>
+      <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; gap:6px;">
+          <div style="flex:1; background:#fff; border-radius:6px; height:30px; border:1px solid #e5e7eb;"></div>
+          <div style="flex:1; background:#fff; border-radius:6px; height:30px; border:1px solid #e5e7eb;"></div>
+          <div style="flex:1; background:#fff; border-radius:6px; height:30px; border:1px solid #e5e7eb;"></div>
+          <div style="flex:1; background:#fff; border-radius:6px; height:30px; border:1px solid #e5e7eb;"></div>
+        </div>
+        <div style="background:#fff; border-radius:6px; height:36px; border:1px solid #e5e7eb;"></div>
+      </div>
+    </div>
+    <div style="font-size:11px; color:#6e7682;">Дашборд · bmp-program.web.app/app.html</div>
+  </div>
+</div>
+
+<div class="screen-block">
+  <div class="screen-title">Экран 3 — Создание встречи (модальное окно)</div>
+  <p style="font-size:13px; color:#6e7682;">Модальное окно с полями: название, описание, дата, время начала/конца, место/ссылка, участники (чекбоксы из контактов), статус, повторение, напоминание. Кнопки «Отмена» и «Сохранить».</p>
+</div>
+
+<div class="screen-block">
+  <div class="screen-title">Экран 4 — Раздел «Встречи»</div>
+  <p style="font-size:13px; color:#6e7682;">Список карточек встреч с поиском по названию, фильтром по статусу и дате. На каждой карточке: название, дата/время, место, участники, статус-бейдж, кнопки «Редактировать», «Удалить», «Экспорт iCal».</p>
+</div>
+
+<div class="screen-block">
+  <div class="screen-title">Экран 5 — Раздел «Календарь»</div>
+  <p style="font-size:13px; color:#6e7682;">Три вида: месяц (сетка 7×6, чипы встреч), неделя (временная ось с блоками встреч), день (детализация по минутам). Навигация вперёд/назад между периодами.</p>
+</div>
+
+<div class="screen-block">
+  <div class="screen-title">Экран 6 — Раздел «Контакты»</div>
+  <p style="font-size:13px; color:#6e7682;">Карточки контактов с аватаром (инициалы на цветном фоне), именем и email. Поиск по имени и email. Добавление и удаление контактов.</p>
+</div>
+
+<div class="screen-block">
+  <div class="screen-title">Экран 7 — Раздел «Экспорт»</div>
+  <p style="font-size:13px; color:#6e7682;">Две карточки: экспорт в PDF с выбором периода дат и кнопкой скачивания; экспорт в iCal с подсказкой что кнопка доступна на каждой карточке встречи.</p>
+</div>
+
+<hr>
+
+<!-- 7. ОТЛАДКА -->
+<h2 id="s7">7. Отладка и тестирование</h2>
+
+<h3>Выявленные ошибки и способы устранения</h3>
+<table>
+  <tr><th>№</th><th>Ошибка</th><th>Причина</th><th>Решение</th></tr>
+  <tr>
+    <td>1</td>
+    <td>CSS не применялись на хостинге</td>
+    <td>В <code>firebase.json</code> был задан <code>rewrite</code>, перенаправлявший все пути на <code>index.html</code></td>
+    <td>Убран rewrite-правило, Firebase Hosting стал отдавать файлы напрямую</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>«Не удалось загрузить данные» при старте</td>
+    <td>Firestore отклонял составные запросы (<code>where + orderBy</code>) без составного индекса</td>
+    <td>Убраны <code>orderBy</code> из Firestore-запросов, сортировка перенесена в JavaScript</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>Секции не переключались при клике по навигации</td>
+    <td>Конфликт между <code>style.display</code> (JS) и CSS-классом <code>active</code> (HTML)</td>
+    <td>Переключение приведено к единому механизму — управление классом <code>active</code></td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td>Дашборд не заполнял счётчики</td>
+    <td>В <code>renderDashboard()</code> отсутствовала логика для элементов <code>dashTodayCount</code>, <code>dashWeekCount</code>, <code>dashContactsCount</code></td>
+    <td>Добавлена полная логика заполнения всех четырёх счётчиков</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td>Страница входа без стилей (нет фона, нет карточки)</td>
+    <td>Внешние CSS файлы не загружались из подпапки <code>css/</code></td>
+    <td>Добавлены критические inline-стили в <code>&lt;head&gt;</code> обоих HTML файлов</td>
+  </tr>
+</table>
+
+<h3>Инструменты отладки</h3>
+<ul>
+  <li><strong>Chrome DevTools → Console</strong> — просмотр ошибок JavaScript и Firebase</li>
+  <li><strong>Chrome DevTools → Network</strong> — проверка загрузки CSS и JS файлов (коды ответа 200/404)</li>
+  <li><strong>Firebase Console → Firestore</strong> — прямой просмотр и редактирование документов в БД</li>
+  <li><strong>Firebase Console → Authentication</strong> — список зарегистрированных пользователей</li>
+  <li><strong>Firebase CLI → <code>firebase deploy</code></strong> — контроль версий задеплоенных файлов</li>
+</ul>
+
+<h3>Проверка функциональности</h3>
+<table>
+  <tr><th>Тест</th><th>Результат</th></tr>
+  <tr><td>Регистрация нового пользователя</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+  <tr><td>Вход в существующий аккаунт</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+  <tr><td>Создание встречи с заполнением всех полей</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+  <tr><td>Переключение разделов навигации</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+  <tr><td>Отображение данных на дашборде</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+  <tr><td>Добавление и удаление контакта</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+  <tr><td>Экспорт встречи в .ics файл</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+  <tr><td>Экспорт списка в PDF</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+  <tr><td>Адаптивность на мобильном устройстве</td><td><span class="badge badge-green">✓ Работает</span></td></tr>
+</table>
+
+<hr>
+
+<!-- 8. РАЗВЁРТЫВАНИЕ -->
+<h2 id="s8">8. Развёртывание</h2>
+
+<h3>Используемые сервисы Firebase</h3>
+<table>
+  <tr><th>Сервис</th><th>Назначение</th><th>Тариф</th></tr>
+  <tr><td>Firebase Hosting</td><td>Хостинг статических файлов (HTML/CSS/JS)</td><td>Spark (бесплатно)</td></tr>
+  <tr><td>Firebase Authentication</td><td>Регистрация и вход пользователей</td><td>Spark (бесплатно)</td></tr>
+  <tr><td>Cloud Firestore</td><td>Хранение встреч и контактов</td><td>Spark (1 ГБ, 50K чтений/день)</td></tr>
+</table>
+
+<h3>Команды развёртывания</h3>
+<pre><code># Установка Firebase CLI
+npm install -g firebase-tools
+
+# Авторизация в Firebase
+firebase login
+
+# Деплой на Firebase Hosting
+cd "C:\путь\к\проекту"
+firebase deploy --only hosting</code></pre>
+
+<h3>Результат</h3>
+<div class="info-box">
+  Приложение доступно по адресу: <strong><a href="https://bmp-program.web.app" style="color:#0069fe;">https://bmp-program.web.app</a></strong><br>
+  Firebase проект: <strong>bmp-program</strong><br>
+  Версия Firebase CLI: <strong>16.0.1</strong>
+</div>
+
+<hr>
+
+<!-- 9. ВЫВОДЫ -->
+<h2 id="s9">9. Выводы</h2>
+
+<p>В ходе работы было спроектировано и реализовано веб-приложение <strong>MeetingPlanner</strong> для планирования деловых встреч. Все заявленные функциональные требования выполнены в полном объёме.</p>
+
+<h3>Достигнутые результаты</h3>
+<ul>
+  <li>Разработано многомодульное клиентское приложение на HTML/CSS/JavaScript из 9 JS-модулей и 3 CSS-файлов</li>
+  <li>Интегрирована облачная база данных Firebase Firestore с изоляцией данных по пользователю</li>
+  <li>Реализована система авторизации через Firebase Authentication</li>
+  <li>Приложение опубликовано на Firebase Hosting и доступно по публичному URL</li>
+  <li>В процессе отладки выявлено и устранено 5 ключевых ошибок</li>
+</ul>
+
+<h3>Технологии</h3>
+<table>
+  <tr><th>Технология</th><th>Версия / Вариант</th><th>Применение</th></tr>
+  <tr><td>HTML5</td><td>—</td><td>Разметка интерфейса</td></tr>
+  <tr><td>CSS3</td><td>—</td><td>Стилизация, адаптивность</td></tr>
+  <tr><td>JavaScript</td><td>ES6+</td><td>Логика приложения</td></tr>
+  <tr><td>Firebase SDK</td><td>v10.7.1 compat</td><td>Auth, Firestore</td></tr>
+  <tr><td>Font Awesome</td><td>6.5.0</td><td>Иконки</td></tr>
+  <tr><td>Google Fonts Inter</td><td>—</td><td>Типографика</td></tr>
+  <tr><td>Firebase Hosting</td><td>—</td><td>Публикация сайта</td></tr>
+  <tr><td>Firebase CLI</td><td>16.0.1</td><td>Деплой</td></tr>
+</table>
+
+<hr>
+<div style="text-align:center; color:#6e7682; font-size:12px; padding: 16px 0;">
+  MeetingPlanner · bmp-program.web.app · 2026
+</div>
+
+</body>
+</html>
